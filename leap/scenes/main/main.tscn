@@ -1,0 +1,43 @@
+[gd_scene format=3 uid="uid://cmv8621th1kfs"]
+
+[ext_resource type="Script" uid="uid://keesjnuab0d1" path="res://scenes/main/main.gd" id="1_hyk8p"]
+[ext_resource type="Script" uid="uid://b4qaoe7p0i808" path="res://scenes/main/generator.gd" id="2_k2fmo"]
+[ext_resource type="PackedScene" uid="uid://bfijjobo12vyb" path="res://scenes/platform/platform.tscn" id="3_l3cfh"]
+[ext_resource type="PackedScene" uid="uid://cqxdpftt5merx" path="res://scenes/player/player.tscn" id="4_l3cfh"]
+
+[sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_vom5j"]
+sky_horizon_color = Color(0.66224277, 0.6717428, 0.6867428, 1)
+ground_horizon_color = Color(0.66224277, 0.6717428, 0.6867428, 1)
+
+[sub_resource type="Sky" id="Sky_hyk8p"]
+sky_material = SubResource("ProceduralSkyMaterial_vom5j")
+
+[sub_resource type="Environment" id="Environment_iuonh"]
+background_mode = 1
+background_color = Color(0.8819366, 0.8819366, 0.88193655, 1)
+sky = SubResource("Sky_hyk8p")
+
+[node name="main" type="Node3D" unique_id=1288634096]
+script = ExtResource("1_hyk8p")
+
+[node name="env" type="Node3D" parent="." unique_id=292581305]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="env" unique_id=319793385]
+environment = SubResource("Environment_iuonh")
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="env" unique_id=1004261117]
+transform = Transform3D(-0.8660254, -0.43301278, 0.25, 0, 0.49999997, 0.86602545, -0.50000006, 0.75, -0.43301266, 0, 0, 0)
+shadow_enabled = true
+shadow_normal_bias = 10.0
+
+[node name="Camera3D" type="Camera3D" parent="." unique_id=2095720505]
+transform = Transform3D(-0.70710677, 0.40860704, -0.5770964, 0, 0.8161376, 0.5778576, 0.70710677, 0.40860704, -0.5770964, -10, 10, -10)
+projection = 1
+size = 10.0
+
+[node name="generator" type="Node3D" parent="." unique_id=2090957375]
+script = ExtResource("2_k2fmo")
+platform = ExtResource("3_l3cfh")
+
+[node name="player" parent="." unique_id=1791945474 instance=ExtResource("4_l3cfh")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
