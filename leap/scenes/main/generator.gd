@@ -7,7 +7,6 @@ var platforms: Dictionary[StaticBody3D, int]
 func _ready() -> void:
 	generate()
 
-
 # Called every frame. 'delta' is the elapsed time since the previous frame.
 func _process(delta: float) -> void:
 	pass

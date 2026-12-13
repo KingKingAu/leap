@@ -1,5 +1,7 @@
 [gd_scene format=3 uid="uid://bfijjobo12vyb"]
 
+[ext_resource type="Script" uid="uid://bl464vwylai6i" path="res://scenes/platform/platform.gd" id="1_8pv2r"]
+
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_vjtli"]
 sky_top_color = Color(0.88235295, 0.88235295, 0.88235295, 1)
 sky_horizon_color = Color(1.9116176, 1.9116176, 1.9116176, 1)
@@ -13,10 +15,13 @@ sky_material = SubResource("ProceduralSkyMaterial_vjtli")
 sky = SubResource("Sky_8pv2r")
 
 [sub_resource type="BoxMesh" id="BoxMesh_34mie"]
+size = Vector3(1.5, 0.5, 1.5)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_j0qm6"]
+size = Vector3(1.5, 0.5, 1.5)
 
-[node name="platform" type="StaticBody3D" unique_id=1011669392]
+[node name="platform" type="StaticBody3D" unique_id=1011669392 groups=["platform"]]
+script = ExtResource("1_8pv2r")
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=1562329278]
 environment = SubResource("Environment_7j252")
@@ -26,3 +31,8 @@ mesh = SubResource("BoxMesh_34mie")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=1022295824]
 shape = SubResource("BoxShape3D_j0qm6")
+
+[node name="VisibleOnScreenNotifier3D" type="VisibleOnScreenNotifier3D" parent="." unique_id=1750257199]
+aabb = AABB(-0.75, -0.25, -0.75, 1.5, 0.5, 1.5)
+
+[connection signal="screen_exited" from="VisibleOnScreenNotifier3D" to="." method="_on_visible_on_screen_notifier_3d_screen_exited"]

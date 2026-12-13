@@ -17,8 +17,11 @@ background_mode = 1
 background_color = Color(0.8819366, 0.8819366, 0.88193655, 1)
 sky = SubResource("Sky_hyk8p")
 
-[node name="main" type="Node3D" unique_id=1288634096]
+[node name="main" type="Node3D" unique_id=1288634096 node_paths=PackedStringArray("cam", "player", "generator")]
 script = ExtResource("1_hyk8p")
+cam = NodePath("Camera3D")
+player = NodePath("player")
+generator = NodePath("generator")
 
 [node name="env" type="Node3D" parent="." unique_id=292581305]
 
@@ -39,5 +42,8 @@ size = 10.0
 script = ExtResource("2_k2fmo")
 platform = ExtResource("3_l3cfh")
 
-[node name="player" parent="." unique_id=1791945474 instance=ExtResource("4_l3cfh")]
+[node name="player" parent="." unique_id=1791945474 node_paths=PackedStringArray("generator") instance=ExtResource("4_l3cfh")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+generator = NodePath("../generator")
+
+[connection signal="platform_change" from="player" to="." method="_on_player_platform_change"]

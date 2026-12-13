@@ -1,18 +1,56 @@
 [gd_scene format=3 uid="uid://cqxdpftt5merx"]
 
+[ext_resource type="Script" uid="uid://dobdul2cks4fv" path="res://scenes/player/player.gd" id="1_8afob"]
+
+[sub_resource type="PhysicsMaterial" id="PhysicsMaterial_8afob"]
+
 [sub_resource type="CylinderMesh" id="CylinderMesh_6q06x"]
 top_radius = 0.25
 bottom_radius = 0.25
 height = 1.0
 
-[sub_resource type="CylinderShape3D" id="CylinderShape3D_ow5a4"]
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_8afob"]
 height = 1.0
 radius = 0.25
 
-[node name="player" type="CharacterBody3D" unique_id=1791945474]
+[node name="player" type="RigidBody3D" unique_id=1822769696 node_paths=PackedStringArray("raycasts", "centre_ray")]
+axis_lock_angular_x = true
+axis_lock_angular_y = true
+axis_lock_angular_z = true
+physics_material_override = SubResource("PhysicsMaterial_8afob")
+contact_monitor = true
+max_contacts_reported = 4
+script = ExtResource("1_8afob")
+raycasts = NodePath("raycasts")
+centre_ray = NodePath("centre")
 
-[node name="MeshInstance3D" type="MeshInstance3D" parent="." unique_id=837835751]
+[node name="visuals" type="Node3D" parent="." unique_id=1071860012]
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="visuals" unique_id=837835751]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
 mesh = SubResource("CylinderMesh_6q06x")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=1118577661]
-shape = SubResource("CylinderShape3D_ow5a4")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
+shape = SubResource("CylinderShape3D_8afob")
+
+[node name="centre" type="RayCast3D" parent="." unique_id=1889510472]
+target_position = Vector3(0, -0.5, 0)
+
+[node name="raycasts" type="Node3D" parent="." unique_id=814056873]
+
+[node name="RayCast3D" type="RayCast3D" parent="raycasts" unique_id=827421269]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.25, 0, 0)
+target_position = Vector3(0, -0.5, 0)
+
+[node name="RayCast3D2" type="RayCast3D" parent="raycasts" unique_id=628840515]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.25, 0, 0)
+target_position = Vector3(0, -0.5, 0)
+
+[node name="RayCast3D3" type="RayCast3D" parent="raycasts" unique_id=220679582]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.25)
+target_position = Vector3(0, -0.5, 0)
+
+[node name="RayCast3D4" type="RayCast3D" parent="raycasts" unique_id=1878773570]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.25)
+target_position = Vector3(0, -0.5, 0)
