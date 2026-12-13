@@ -4,6 +4,7 @@ extends Node3D
 
 var platforms: Dictionary[StaticBody3D, int]
 
+
 func _ready() -> void:
 	generate()
 

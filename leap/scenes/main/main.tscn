@@ -4,6 +4,7 @@
 [ext_resource type="Script" uid="uid://b4qaoe7p0i808" path="res://scenes/main/generator.gd" id="2_k2fmo"]
 [ext_resource type="PackedScene" uid="uid://bfijjobo12vyb" path="res://scenes/platform/platform.tscn" id="3_l3cfh"]
 [ext_resource type="PackedScene" uid="uid://cqxdpftt5merx" path="res://scenes/player/player.tscn" id="4_l3cfh"]
+[ext_resource type="FontFile" uid="uid://cnbwr5cqxs8gr" path="res://assets/Abaddon_Fonts_v1.2/Abaddon Bold.ttf" id="5_6q06x"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_vom5j"]
 sky_horizon_color = Color(0.66224277, 0.6717428, 0.6867428, 1)
@@ -17,11 +18,12 @@ background_mode = 1
 background_color = Color(0.8819366, 0.8819366, 0.88193655, 1)
 sky = SubResource("Sky_hyk8p")
 
-[node name="main" type="Node3D" unique_id=1288634096 node_paths=PackedStringArray("cam", "player", "generator")]
+[node name="main" type="Node3D" unique_id=1288634096 node_paths=PackedStringArray("cam", "player", "generator", "score_lab")]
 script = ExtResource("1_hyk8p")
 cam = NodePath("Camera3D")
 player = NodePath("player")
 generator = NodePath("generator")
+score_lab = NodePath("ui/MarginContainer/score")
 
 [node name="env" type="Node3D" parent="." unique_id=292581305]
 
@@ -45,5 +47,34 @@ platform = ExtResource("3_l3cfh")
 [node name="player" parent="." unique_id=1791945474 node_paths=PackedStringArray("generator") instance=ExtResource("4_l3cfh")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
 generator = NodePath("../generator")
+
+[node name="ui" type="Control" parent="." unique_id=1110306698]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="MarginContainer" type="MarginContainer" parent="ui" unique_id=1753920296]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 25
+theme_override_constants/margin_top = 25
+theme_override_constants/margin_right = 25
+theme_override_constants/margin_bottom = 25
+
+[node name="score" type="Label" parent="ui/MarginContainer" unique_id=2019857916]
+layout_mode = 2
+size_flags_horizontal = 0
+size_flags_vertical = 0
+theme_override_colors/font_color = Color(0.1764706, 0.1764706, 0.30588236, 1)
+theme_override_fonts/font = ExtResource("5_6q06x")
+theme_override_font_sizes/font_size = 96
+text = "0"
 
 [connection signal="platform_change" from="player" to="." method="_on_player_platform_change"]
