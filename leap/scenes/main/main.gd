@@ -25,3 +25,8 @@ func _on_player_platform_change() -> void:
 	
 	score += 1
 	score_lab.text = str(score)
+
+
+func _on_death_body_entered(body: Node3D) -> void:
+	if body == player:
+		player.die()

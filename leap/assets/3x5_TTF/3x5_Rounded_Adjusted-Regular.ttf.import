@@ -2,13 +2,13 @@
 
 importer="font_data_dynamic"
 type="FontFile"
-uid="uid://b3siwu2ksu31u"
-path="res://.godot/imported/Abaddon Light.ttf-5be4220a6bb712a345ee1f9eb5750e5f.fontdata"
+uid="uid://b6lu8kkytfv07"
+path="res://.godot/imported/3x5_Rounded_Adjusted-Regular.ttf-965ef759a30c7ea128e6ad9db49f3b8b.fontdata"
 
 [deps]
 
-source_file="res://assets/Abaddon_Fonts_v1.2/Abaddon Light.ttf"
-dest_files=["res://.godot/imported/Abaddon Light.ttf-5be4220a6bb712a345ee1f9eb5750e5f.fontdata"]
+source_file="res://assets/3x5_TTF/3x5_Rounded_Adjusted-Regular.ttf"
+dest_files=["res://.godot/imported/3x5_Rounded_Adjusted-Regular.ttf-965ef759a30c7ea128e6ad9db49f3b8b.fontdata"]
 
 [params]
 

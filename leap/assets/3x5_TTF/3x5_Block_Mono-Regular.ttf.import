@@ -2,13 +2,13 @@
 
 importer="font_data_dynamic"
 type="FontFile"
-uid="uid://cnbwr5cqxs8gr"
-path="res://.godot/imported/Abaddon Bold.ttf-17a331e7c0d0a45fba626afff3d38568.fontdata"
+uid="uid://bexoxbaof7478"
+path="res://.godot/imported/3x5_Block_Mono-Regular.ttf-03d3299180424e639e1c2aaf1bfa2bce.fontdata"
 
 [deps]
 
-source_file="res://assets/Abaddon_Fonts_v1.2/Abaddon Bold.ttf"
-dest_files=["res://.godot/imported/Abaddon Bold.ttf-17a331e7c0d0a45fba626afff3d38568.fontdata"]
+source_file="res://assets/3x5_TTF/3x5_Block_Mono-Regular.ttf"
+dest_files=["res://.godot/imported/3x5_Block_Mono-Regular.ttf-03d3299180424e639e1c2aaf1bfa2bce.fontdata"]
 
 [params]
 

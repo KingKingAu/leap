@@ -6,11 +6,19 @@ signal platform_change
 @export var raycasts: Array[RayCast3D]
 @export var centre_ray: RayCast3D
 
+@export var cam: Camera3D
 @export var visuals: Node3D
+@export var z: Sprite3D
+@export var x: Sprite3D
+@export var shadow: MeshInstance3D
+var shadow_poses := [Vector3(-.165, 0, -.05), Vector3(-.2, 0, -.1), Vector3(-.15, 0, .25)]
+# corresponds to facing -1 0 or 1 (so the first item is actually the 0)
 
 var power := 0.0
 
 var current_platform: StaticBody3D
+
+var shift_pos = Vector3.ZERO
 
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
@@ -27,8 +35,9 @@ func _physics_process(delta: float) -> void:
 	if Input.is_action_just_released("jump") and centre_ray.is_colliding():
 		
 		visuals.scale.y = 1.0
+		shift_pos = Vector3.ZERO
 		
-		var distance = 7.5 * power
+		var distance = 6.0 * power
 		var direction: Vector3
 		
 		var dir = generator.platforms[generator.platforms.keys()[-1]]
@@ -43,6 +52,7 @@ func _physics_process(delta: float) -> void:
 		var launch_dir = (direction + Vector3.UP).normalized()
 		var launch = speed * launch_dir
 		
+		linear_velocity = Vector3.ZERO
 		apply_central_impulse(launch * mass)
 		
 		power = 0.0
@@ -52,38 +62,36 @@ func _physics_process(delta: float) -> void:
 		axis_lock_angular_y = true
 		axis_lock_angular_z = true
 		
-		rotation_degrees = Vector3.ZERO
-		
 		if centre_ray.get_collider().is_in_group("platform"):
 			if current_platform != centre_ray.get_collider():
+				
+				rotation_degrees = Vector3.ZERO
+				angular_velocity = Vector3.ZERO
+				
 				current_platform = centre_ray.get_collider()
 				platform_change.emit()
 				
 				var vis_rotdeg: Vector3
-				var shift_pos := Vector3.ZERO
 				
 				if generator.platforms[generator.platforms.keys()[-1]] == -1:
 					vis_rotdeg = Vector3(0, -90, 0)
 					shift_pos.z = current_platform.position.z - position.z
+					z.visible = false
+					x.visible = true
+					x.flip_h = false
 				elif generator.platforms[generator.platforms.keys()[-1]] == 1:
 					vis_rotdeg = Vector3(0, 90, 0)
 					shift_pos.z = current_platform.position.z - position.z
+					z.visible = false
+					x.visible = true
+					x.flip_h = true
 				else:
 					vis_rotdeg = Vector3.ZERO
 					shift_pos.x = current_platform.position.x - position.x
-				
+					z.visible = true
+					x.visible = false
 				var t = create_tween().set_trans(Tween.TRANS_QUINT).set_parallel()
-				collision_mask = 0
-				centre_ray.collision_mask = 0
-				freeze = true
 				t.tween_property(visuals, "rotation_degrees", vis_rotdeg, 0.5)
-				t.tween_property(self, "position", position + shift_pos, 0.5)
-				await t.finished
-				freeze = false
-				collision_mask = 1
-				centre_ray.collision_mask = 1
-				
-	
 	else:
 		var number_of_collisions := 0
 		
@@ -96,10 +104,46 @@ func _physics_process(delta: float) -> void:
 			axis_lock_angular_z = false
 	
 	if rotation_degrees.x > 45.0 or rotation_degrees.x < -45.0 or rotation_degrees.z > 45.0 or rotation_degrees.z < -45.0:
-		collision_mask = 0
-		centre_ray.collision_mask = 0
-
+		die() #kills player if they trip and fall but still land on the platform
 	
+	# handling sprite3d rotations and facings
+	var current_sprite: Sprite3D
+	var shadow_offset: Vector3
+	if x.visible:
+		current_sprite = x
+		shadow_offset = shadow_poses[1]
+		if x.flip_h:
+			shadow_offset = shadow_poses[-1]
+	elif z.visible:
+		current_sprite = z
+		shadow_offset = shadow_poses[0]
+	if current_sprite:
+		current_sprite.look_at(cam.global_position, Vector3.UP)
+		current_sprite.rotation.z = rotation.z
+	print(shadow_offset)
+	if shadow_offset:
+		var ground_y: float
+		if centre_ray.is_colliding():
+			ground_y = centre_ray.get_collision_point().y
+		else:
+			ground_y = global_position.y
+		shadow.global_position = Vector3(global_position.x, ground_y + 0.01, global_position.z) + shadow_offset
+		shadow.global_rotation = Vector3.ZERO
+
+
+func _integrate_forces(state: PhysicsDirectBodyState3D) -> void:
+	var phys_delta := state.step
+	var speed  := 10.0
+	
+	if shift_pos.length() > 0.01:
+		var move: Vector3 = shift_pos * speed * phys_delta
+		state.transform.origin += move
+		shift_pos -= move
+	else:
+		shift_pos = Vector3.ZERO
 
 func die():
-	print("die")
+	collision_mask = 0
+	centre_ray.collision_mask = 0
+	z.no_depth_test = false
+	x.no_depth_test = false

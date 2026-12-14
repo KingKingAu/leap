@@ -27,7 +27,6 @@ script = ExtResource("1_8pv2r")
 environment = SubResource("Environment_7j252")
 
 [node name="MeshInstance3D" type="MeshInstance3D" parent="." unique_id=63781750]
-visible = false
 mesh = SubResource("BoxMesh_34mie")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=1022295824]

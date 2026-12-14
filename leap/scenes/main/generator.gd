@@ -24,14 +24,16 @@ func generate():
 	
 	if platforms[platforms.keys()[-1]] == -1:
 		possible_directions.append(-1)
+		possible_directions.append(0)
 	elif platforms[platforms.keys()[-1]] == 1:
 		possible_directions.append(1)
+		possible_directions.append(0)
 	else:
 		possible_directions.append(1)
 		possible_directions.append(-1)
 	
 	var direction = possible_directions.pick_random()
-	var distance = randf_range(2.5, 5.5)
+	var distance = randf_range(2.5, 4.5)
 	
 	p.position = platforms.keys()[-1].position
 	if direction == 0:
