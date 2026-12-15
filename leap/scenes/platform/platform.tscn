@@ -2,37 +2,24 @@
 
 [ext_resource type="Script" uid="uid://bl464vwylai6i" path="res://scenes/platform/platform.gd" id="1_8pv2r"]
 
-[sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_vjtli"]
-sky_top_color = Color(0.88235295, 0.88235295, 0.88235295, 1)
-sky_horizon_color = Color(1.9116176, 1.9116176, 1.9116176, 1)
-ground_bottom_color = Color(0.88235295, 0.88235295, 0.88235295, 1)
-ground_horizon_color = Color(1.9116176, 1.9116176, 1.9116176, 1)
-
-[sub_resource type="Sky" id="Sky_8pv2r"]
-sky_material = SubResource("ProceduralSkyMaterial_vjtli")
-
-[sub_resource type="Environment" id="Environment_7j252"]
-sky = SubResource("Sky_8pv2r")
-
-[sub_resource type="BoxMesh" id="BoxMesh_34mie"]
-size = Vector3(1.5, 0.5, 1.5)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_j0qm6"]
-size = Vector3(1.5, 0.5, 1.5)
-
-[node name="platform" type="StaticBody3D" unique_id=1011669392 groups=["platform"]]
+[node name="platform" type="Node3D" unique_id=1154472366 node_paths=PackedStringArray("visuals") groups=["platform"]]
 script = ExtResource("1_8pv2r")
-
-[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=1562329278]
-environment = SubResource("Environment_7j252")
-
-[node name="MeshInstance3D" type="MeshInstance3D" parent="." unique_id=63781750]
-mesh = SubResource("BoxMesh_34mie")
-
-[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=1022295824]
-shape = SubResource("BoxShape3D_j0qm6")
+visuals = NodePath("visuals")
 
 [node name="VisibleOnScreenNotifier3D" type="VisibleOnScreenNotifier3D" parent="." unique_id=1750257199]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.25, 0)
 aabb = AABB(-0.75, -0.25, -0.75, 1.5, 0.5, 1.5)
+
+[node name="visuals" type="CSGCombiner3D" parent="." unique_id=121022229]
+use_collision = true
+
+[node name="mesh" type="CSGBox3D" parent="visuals" unique_id=1468576861]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.25, 0)
+size = Vector3(1.5, 0.5, 1.5)
+
+[node name="undermesh" type="CSGBox3D" parent="visuals" unique_id=602422077]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.25, 0)
+visible = false
+size = Vector3(1.5, 0.5, 1.5)
 
 [connection signal="screen_exited" from="VisibleOnScreenNotifier3D" to="." method="_on_visible_on_screen_notifier_3d_screen_exited"]

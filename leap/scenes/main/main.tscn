@@ -5,6 +5,8 @@
 [ext_resource type="PackedScene" uid="uid://bfijjobo12vyb" path="res://scenes/platform/platform.tscn" id="3_l3cfh"]
 [ext_resource type="PackedScene" uid="uid://cqxdpftt5merx" path="res://scenes/player/player.tscn" id="4_l3cfh"]
 [ext_resource type="FontFile" uid="uid://cbi1ndiwpsxay" path="res://assets/3x5_TTF/3x5_Notched_Adjusted-Regular.ttf" id="5_6q06x"]
+[ext_resource type="Texture2D" uid="uid://45shrwbkl768" path="res://assets/art/crown.png" id="6_hujxm"]
+[ext_resource type="FontFile" uid="uid://wbonppceeh6f" path="res://assets/3x5_TTF/3x5_Notched_Mono-Regular.ttf" id="6_ow5a4"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_vom5j"]
 sky_horizon_color = Color(0.66224277, 0.6717428, 0.6867428, 1)
@@ -20,12 +22,19 @@ sky = SubResource("Sky_hyk8p")
 
 [sub_resource type="WorldBoundaryShape3D" id="WorldBoundaryShape3D_gmlin"]
 
-[node name="main" type="Node3D" unique_id=1288634096 node_paths=PackedStringArray("cam", "player", "generator", "score_lab")]
+[node name="main" type="Node3D" unique_id=1288634096 node_paths=PackedStringArray("cam", "player", "generator", "score_lab", "menu", "text", "score_of_round", "highscore_lab", "crown", "button", "world_env")]
 script = ExtResource("1_hyk8p")
 cam = NodePath("Camera3D")
 player = NodePath("player")
 generator = NodePath("generator")
 score_lab = NodePath("ui/MarginContainer/score")
+menu = NodePath("ui/menu")
+text = NodePath("ui/menu/MarginContainer/VBoxContainer/text")
+score_of_round = NodePath("ui/menu/MarginContainer/VBoxContainer/VBoxContainer/score")
+highscore_lab = NodePath("ui/menu/MarginContainer/VBoxContainer/VBoxContainer/HBoxContainer/highscore")
+crown = NodePath("ui/menu/MarginContainer/VBoxContainer/VBoxContainer/HBoxContainer/crown")
+button = NodePath("ui/menu/MarginContainer/VBoxContainer/Button")
+world_env = NodePath("env/WorldEnvironment")
 
 [node name="env" type="Node3D" parent="." unique_id=292581305]
 
@@ -42,14 +51,15 @@ projection = 1
 size = 10.0
 far = 100.0
 
-[node name="generator" type="Node3D" parent="." unique_id=2090957375]
+[node name="generator" type="Node3D" parent="." unique_id=2090957375 node_paths=PackedStringArray("main")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.25, 0)
 script = ExtResource("2_k2fmo")
+main = NodePath("..")
 platform = ExtResource("3_l3cfh")
 
-[node name="platform" parent="generator" unique_id=1011669392 instance=ExtResource("3_l3cfh")]
-
-[node name="player" parent="." unique_id=1791945474 node_paths=PackedStringArray("generator", "cam") instance=ExtResource("4_l3cfh")]
+[node name="player" parent="." unique_id=1791945474 node_paths=PackedStringArray("main", "generator", "cam") instance=ExtResource("4_l3cfh")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.25, 0)
+main = NodePath("..")
 generator = NodePath("../generator")
 cam = NodePath("../Camera3D")
 
@@ -60,8 +70,18 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+mouse_filter = 2
 
-[node name="MarginContainer" type="MarginContainer" parent="ui" unique_id=1753920296]
+[node name="ColorRect" type="ColorRect" parent="ui" unique_id=1046972374]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.19607843, 0.19607843, 0.19607843, 0.34509805)
+
+[node name="MarginContainer" type="MarginContainer" parent="ui" unique_id=1515758588]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -70,10 +90,11 @@ grow_horizontal = 2
 grow_vertical = 2
 theme_override_constants/margin_left = 25
 theme_override_constants/margin_top = 25
-theme_override_constants/margin_right = 25
-theme_override_constants/margin_bottom = 25
+theme_override_constants/margin_right = 5
+theme_override_constants/margin_bottom = 5
 
 [node name="score" type="Label" parent="ui/MarginContainer" unique_id=2019857916]
+visible = false
 layout_mode = 2
 size_flags_horizontal = 0
 size_flags_vertical = 0
@@ -82,11 +103,91 @@ theme_override_fonts/font = ExtResource("5_6q06x")
 theme_override_font_sizes/font_size = 96
 text = "0"
 
+[node name="menu" type="PanelContainer" parent="ui" unique_id=1930758949]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -246.0
+offset_top = -243.0
+offset_right = 246.0
+offset_bottom = 243.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="MarginContainer" type="MarginContainer" parent="ui/menu" unique_id=292481486]
+layout_mode = 2
+theme_override_constants/margin_left = 64
+theme_override_constants/margin_top = 64
+theme_override_constants/margin_right = 64
+theme_override_constants/margin_bottom = 64
+
+[node name="VBoxContainer" type="VBoxContainer" parent="ui/menu/MarginContainer" unique_id=1623806751]
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_constants/separation = 40
+
+[node name="text" type="Label" parent="ui/menu/MarginContainer/VBoxContainer" unique_id=1309208428]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.8745098, 0.8745098, 0.8745098, 1)
+theme_override_fonts/font = ExtResource("5_6q06x")
+theme_override_font_sizes/font_size = 128
+text = "LEAP"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="VBoxContainer" type="VBoxContainer" parent="ui/menu/MarginContainer/VBoxContainer" unique_id=818539396]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="score" type="Label" parent="ui/menu/MarginContainer/VBoxContainer/VBoxContainer" unique_id=793426636]
+visible = false
+layout_mode = 2
+theme_override_colors/font_color = Color(0.8745098, 0.8745098, 0.8745098, 1)
+theme_override_fonts/font = ExtResource("5_6q06x")
+theme_override_font_sizes/font_size = 64
+text = "Score: 0"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="HBoxContainer" type="HBoxContainer" parent="ui/menu/MarginContainer/VBoxContainer/VBoxContainer" unique_id=927068355]
+layout_mode = 2
+size_flags_horizontal = 4
+
+[node name="highscore" type="Label" parent="ui/menu/MarginContainer/VBoxContainer/VBoxContainer/HBoxContainer" unique_id=1447473453]
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_colors/font_color = Color(0.8745098, 0.8745098, 0.8745098, 1)
+theme_override_fonts/font = ExtResource("5_6q06x")
+theme_override_font_sizes/font_size = 64
+text = "Best: 0"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="crown" type="TextureRect" parent="ui/menu/MarginContainer/VBoxContainer/VBoxContainer/HBoxContainer" unique_id=1581507014]
+visible = false
+texture_filter = 1
+layout_mode = 2
+size_flags_horizontal = 0
+texture = ExtResource("6_hujxm")
+expand_mode = 3
+
+[node name="Button" type="Button" parent="ui/menu/MarginContainer/VBoxContainer" unique_id=1246558300]
+custom_minimum_size = Vector2(400, 220)
+layout_mode = 2
+theme_override_fonts/font = ExtResource("6_ow5a4")
+theme_override_font_sizes/font_size = 128
+text = "PLAY"
+
 [node name="death" type="Area3D" parent="." unique_id=731565954]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.25, 0)
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="death" unique_id=1247980242]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2, 0)
 shape = SubResource("WorldBoundaryShape3D_gmlin")
 
 [connection signal="platform_change" from="player" to="." method="_on_player_platform_change"]
+[connection signal="pressed" from="ui/menu/MarginContainer/VBoxContainer/Button" to="." method="_on_button_pressed"]
 [connection signal="body_entered" from="death" to="." method="_on_death_body_entered"]

@@ -2,6 +2,7 @@ extends RigidBody3D
 
 signal platform_change
 
+@export var main: Node3D
 @export var generator: Node3D
 @export var raycasts: Array[RayCast3D]
 @export var centre_ray: RayCast3D
@@ -16,27 +17,32 @@ var shadow_poses := [Vector3(-.165, 0, -.05), Vector3(-.2, 0, -.1), Vector3(-.15
 
 var power := 0.0
 
-var current_platform: StaticBody3D
+var current_platform: Node3D
 
 var shift_pos = Vector3.ZERO
 
-# Called when the node enters the scene tree for the first time.
+var dying := false
+
 func _ready() -> void:
-	pass # Replace with function body.
+	power = 0.0
+	current_platform = null
+	shift_pos = Vector3.ZERO
+	dying = false
 
 
 # Called every frame. 'delta' is the elapsed time since the previous frame.
 func _physics_process(delta: float) -> void:
-	
-	if Input.is_action_pressed("jump") and centre_ray.is_colliding():
+	if Input.is_action_pressed("jump") and centre_ray.is_colliding() and main.score_lab.visible:
 		power = clamp(power + delta / 1.5, 0.0, 1.0)
 		visuals.scale.y = clamp(1.0 - power/2.0, 0.5, 1.0)
+		current_platform.scale_y = visuals.scale.y
 	
 	if Input.is_action_just_released("jump") and centre_ray.is_colliding():
 		
 		visuals.scale.y = 1.0
+		current_platform.scale_y = visuals.scale.y
+	
 		shift_pos = Vector3.ZERO
-		
 		var distance = 6.0 * power
 		var direction: Vector3
 		
@@ -62,14 +68,19 @@ func _physics_process(delta: float) -> void:
 		axis_lock_angular_y = true
 		axis_lock_angular_z = true
 		
-		if centre_ray.get_collider().is_in_group("platform"):
-			if current_platform != centre_ray.get_collider():
+		var platform = centre_ray.get_collider().get_parent()
+		
+		if platform.is_in_group("platform"):
+			if current_platform != platform:
 				
 				rotation_degrees = Vector3.ZERO
 				angular_velocity = Vector3.ZERO
 				
-				current_platform = centre_ray.get_collider()
+				current_platform = platform
 				platform_change.emit()
+				
+				var env = current_platform.world_node.environment
+				create_tween().set_trans(Tween.TRANS_QUINT).tween_property(env, "background_color", current_platform.bg_colours[current_platform.rand], 0.5)
 				
 				var vis_rotdeg: Vector3
 				
@@ -98,13 +109,21 @@ func _physics_process(delta: float) -> void:
 		for r in raycasts:
 			if r.is_colliding():
 				number_of_collisions += 1
-		if number_of_collisions < 3:
+		if number_of_collisions < 4:
 			axis_lock_angular_x = false
 			axis_lock_angular_y = false
 			axis_lock_angular_z = false
+		else:
+			axis_lock_angular_x = true
+			axis_lock_angular_y = true
+			axis_lock_angular_z = true
+			rotation_degrees = Vector3.ZERO
+			angular_velocity = Vector3.ZERO
+
 	
 	if rotation_degrees.x > 45.0 or rotation_degrees.x < -45.0 or rotation_degrees.z > 45.0 or rotation_degrees.z < -45.0:
-		die() #kills player if they trip and fall but still land on the platform
+		if !dying:
+			die() #kills player if they trip and fall but still land on the platform
 	
 	# handling sprite3d rotations and facings
 	var current_sprite: Sprite3D
@@ -117,10 +136,9 @@ func _physics_process(delta: float) -> void:
 	elif z.visible:
 		current_sprite = z
 		shadow_offset = shadow_poses[0]
-	if current_sprite:
+	if current_sprite and !dying:
 		current_sprite.look_at(cam.global_position, Vector3.UP)
 		current_sprite.rotation.z = rotation.z
-	print(shadow_offset)
 	if shadow_offset:
 		var ground_y: float
 		if centre_ray.is_colliding():
@@ -143,7 +161,15 @@ func _integrate_forces(state: PhysicsDirectBodyState3D) -> void:
 		shift_pos = Vector3.ZERO
 
 func die():
+	dying = true
 	collision_mask = 0
 	centre_ray.collision_mask = 0
 	z.no_depth_test = false
 	x.no_depth_test = false
+
+func _input(event: InputEvent) -> void:
+	if event is InputEventScreenTouch:
+		if event.pressed:
+			Input.action_press("jump")
+		else:
+			Input.action_release("jump")

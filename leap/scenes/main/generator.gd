@@ -1,16 +1,15 @@
 extends Node3D
 
+@export var main: Node3D
 @export var platform: PackedScene
 
-var platforms: Dictionary[StaticBody3D, int]
+var platforms: Dictionary[Node3D, int]
 
 
 func _ready() -> void:
+	platforms.clear()
 	generate()
 
-# Called every frame. 'delta' is the elapsed time since the previous frame.
-func _process(delta: float) -> void:
-	pass
 
 func generate():
 	var p = platform.instantiate()
@@ -40,6 +39,8 @@ func generate():
 		p.position.z += distance
 	else:
 		p.position.x += distance * direction
+	
+	p.width = clamp(1.5 - main.score*0.025, 1.0, 1.5)
 	
 	platforms.get_or_add(p, direction)
 	add_child(p)
