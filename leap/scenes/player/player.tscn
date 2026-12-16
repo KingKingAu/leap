@@ -9,6 +9,8 @@
 [ext_resource type="AudioStream" uid="uid://owuyijpae6el" path="res://assets/die.wav" id="7_0owmy"]
 
 [sub_resource type="PhysicsMaterial" id="PhysicsMaterial_8afob"]
+rough = true
+absorbent = true
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_yyfjg"]
 render_priority = 2

@@ -40,7 +40,7 @@ func generate():
 	else:
 		p.position.x += distance * direction
 	
-	p.width = clamp(1.5 - main.score*0.025, 1.0, 1.5)
+	p.width = clamp(1.5 - main.score*0.015, 1.0, 1.5)
 	
 	platforms.get_or_add(p, direction)
 	add_child(p)
