@@ -13,7 +13,7 @@ config_version=5
 config/name="leap"
 run/main_scene="uid://cmv8621th1kfs"
 config/features=PackedStringArray("4.8", "GL Compatibility")
-config/icon="res://icon.svg"
+config/icon="uid://byix3n13cjhaq"
 
 [autoload]
 
