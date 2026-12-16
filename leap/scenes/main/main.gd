@@ -20,8 +20,11 @@ const SAVE_PATH := "user://highscore_lab.cfg"
 
 @export var world_env: WorldEnvironment
 
+@export var music: AudioStreamPlayer
+
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
+	music.play(Autoload.music_progress)
 	score = -1
 	
 	load_highscore_lab()
@@ -58,6 +61,8 @@ func _on_death_body_entered(body: Node3D) -> void:
 		if !player.dying:
 			player.die()
 		
+		player.collision_mask = 1
+		
 		await player.out_of_bounds
 		
 		score_of_round.text = "Score: " + str(score)
@@ -85,6 +90,7 @@ func _on_death_body_entered(body: Node3D) -> void:
 		
 		skip_start_menu = true
 		
+		Autoload.music_progress = music.get_playback_position()
 		get_tree().reload_current_scene()
 
 func load_highscore_lab():

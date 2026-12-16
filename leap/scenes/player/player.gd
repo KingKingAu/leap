@@ -20,6 +20,12 @@ var shadow_poses := [Vector3(-.165, 0, -.05), Vector3(-.2, 0, -.1), Vector3(-.15
 
 @export var y_level_when_on_ground: float
 
+@export var charge: AudioStreamPlayer
+var charge_pitch_rand_shift: float
+@export var jump: AudioStreamPlayer
+@export var land: AudioStreamPlayer
+@export var death_sound: AudioStreamPlayer
+
 var power := 0.0
 
 var current_platform: Node3D
@@ -27,6 +33,7 @@ var current_platform: Node3D
 var shift_pos = Vector3.ZERO
 
 var dying := false
+var falling := false
 
 func _ready() -> void:
 	power = 0.0
@@ -42,8 +49,17 @@ func _physics_process(delta: float) -> void:
 		visuals.scale.y = clamp(1.0 - power/2.0, 0.5, 1.0)
 		current_platform.scale_y = visuals.scale.y
 		y_level_when_on_ground = position.y
+		charge.pitch_scale = 0.9 + (power * 0.8) + charge_pitch_rand_shift
+		
+		if !charge.playing:
+			charge.play()
 	
 	if Input.is_action_just_released("jump") and centre_ray.is_colliding():
+		charge.stop()
+		charge_pitch_rand_shift = randf_range(-.2, .2)
+		
+		jump.pitch_scale = randf_range(.95, 1.05)
+		jump.play()
 		
 		visuals.scale.y = 1.0
 		current_platform.scale_y = visuals.scale.y
@@ -85,8 +101,7 @@ func _physics_process(delta: float) -> void:
 				current_platform = platform
 				platform_change.emit()
 				
-				dust.global_position = global_position
-				dust.restart()
+				
 				
 				var env = current_platform.world_node.environment
 				create_tween().set_trans(Tween.TRANS_QUINT).tween_property(env, "background_color", current_platform.bg_colours[current_platform.rand], 0.5)
@@ -123,12 +138,12 @@ func _physics_process(delta: float) -> void:
 			axis_lock_angular_y = false
 			axis_lock_angular_z = false
 		else:
-			axis_lock_angular_x = true
-			axis_lock_angular_y = true
-			axis_lock_angular_z = true
-			rotation_degrees = Vector3.ZERO
-			angular_velocity = Vector3.ZERO
-
+			if !falling:
+				axis_lock_angular_x = true
+				axis_lock_angular_y = true
+				axis_lock_angular_z = true
+				rotation_degrees = Vector3.ZERO
+				angular_velocity = Vector3.ZERO
 	
 	if rotation_degrees.x > 45.0 or rotation_degrees.x < -45.0 or rotation_degrees.z > 45.0 or rotation_degrees.z < -45.0:
 		if !dying:
@@ -145,7 +160,7 @@ func _physics_process(delta: float) -> void:
 	elif z.visible:
 		current_sprite = z
 		shadow_offset = shadow_poses[0]
-	if current_sprite and !dying:
+	if current_sprite and !dying and !falling:
 		current_sprite.look_at(cam.global_position, Vector3.UP)
 		current_sprite.rotation.z = rotation.z
 	if shadow_offset:
@@ -188,7 +203,20 @@ func _input(event: InputEvent) -> void:
 
 func _on_visible_on_screen_notifier_3d_screen_exited() -> void:
 	out_of_bounds.emit()
-	
+	death_sound.pitch_scale = randf_range(.5, .75)
+	death_sound.play()
 	if !dying:
 		die()
 	
+
+func _on_body_entered(body: Node) -> void:
+	falling = false
+	dust.global_position = global_position
+	dust.restart()
+	
+	land.pitch_scale = randf_range(.5, .75)
+	land.play()
+	
+
+func _on_body_exited(body: Node) -> void:
+	falling = true

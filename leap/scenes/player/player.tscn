@@ -3,10 +3,25 @@
 [ext_resource type="Script" uid="uid://dobdul2cks4fv" path="res://scenes/player/player.gd" id="1_8afob"]
 [ext_resource type="Texture2D" uid="uid://cd7mvn6ll26g8" path="res://assets/art/nova-northwest.png" id="2_dovo2"]
 [ext_resource type="Texture2D" uid="uid://c1eyf3w0c7pnx" path="res://assets/art/nova-southwest.png" id="3_gmlin"]
+[ext_resource type="AudioStream" uid="uid://ccf1lnmfbdukj" path="res://assets/charge.wav" id="4_0owmy"]
+[ext_resource type="AudioStream" uid="uid://cv61svowrgjb2" path="res://assets/jump.wav" id="5_p47bc"]
+[ext_resource type="AudioStream" uid="uid://c0r8kxwwgxcme" path="res://assets/land.wav" id="6_75vfm"]
+[ext_resource type="AudioStream" uid="uid://owuyijpae6el" path="res://assets/die.wav" id="7_0owmy"]
 
 [sub_resource type="PhysicsMaterial" id="PhysicsMaterial_8afob"]
-friction = 0.99
-bounce = 0.25
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_yyfjg"]
+render_priority = 2
+no_depth_test = true
+shading_mode = 0
+albedo_color = Color(0.8602011, 0.91249245, 0.93202645, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_gmlin"]
+size = Vector3(0.1, 0.1, 0.1)
+
+[sub_resource type="Curve" id="Curve_b1x3f"]
+_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
+point_count = 2
 
 [sub_resource type="CylinderMesh" id="CylinderMesh_6q06x"]
 top_radius = 0.25
@@ -21,25 +36,11 @@ top_radius = 0.2
 bottom_radius = 0.2
 height = 0.78457034
 
-[sub_resource type="CylinderShape3D" id="CylinderShape3D_gmlin"]
-height = 1.0
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_gmlin"]
 radius = 0.25
+height = 1.0
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_yyfjg"]
-render_priority = 1
-no_depth_test = true
-shading_mode = 0
-albedo_color = Color(0.8602011, 0.91249245, 0.93202645, 1)
-
-[sub_resource type="SphereMesh" id="SphereMesh_hujxm"]
-radius = 0.1
-height = 0.2
-
-[sub_resource type="Curve" id="Curve_b1x3f"]
-_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
-point_count = 2
-
-[node name="player" type="RigidBody3D" unique_id=1822769696 node_paths=PackedStringArray("raycasts", "centre_ray", "visuals", "z", "x", "shadow", "dust")]
+[node name="player" type="RigidBody3D" unique_id=1822769696 node_paths=PackedStringArray("raycasts", "centre_ray", "visuals", "z", "x", "shadow", "dust", "charge", "jump", "land", "death_sound")]
 axis_lock_angular_x = true
 axis_lock_angular_y = true
 axis_lock_angular_z = true
@@ -55,6 +56,30 @@ z = NodePath("visuals/z")
 x = NodePath("visuals/x")
 shadow = NodePath("visuals/shadow")
 dust = NodePath("dust")
+charge = NodePath("charge")
+jump = NodePath("jump")
+land = NodePath("land")
+death_sound = NodePath("die")
+
+[node name="dust" type="CPUParticles3D" parent="." unique_id=1348709279]
+top_level = true
+visible = false
+material_override = SubResource("StandardMaterial3D_yyfjg")
+cast_shadow = 0
+emitting = false
+amount = 10
+lifetime = 0.45
+one_shot = true
+explosiveness = 1.0
+mesh = SubResource("BoxMesh_gmlin")
+emission_shape = 1
+emission_sphere_radius = 0.2
+direction = Vector3(0, 1, 0)
+spread = 85.0
+gravity = Vector3(0, -4, 0)
+initial_velocity_min = 1.5
+initial_velocity_max = 3.0
+scale_amount_curve = SubResource("Curve_b1x3f")
 
 [node name="visuals" type="Node3D" parent="." unique_id=1071860012]
 
@@ -94,7 +119,7 @@ mesh = SubResource("CylinderMesh_gmlin")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=1118577661]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
-shape = SubResource("CylinderShape3D_gmlin")
+shape = SubResource("CapsuleShape3D_gmlin")
 debug_color = Color(0, 0.6, 0.69803923, 1)
 
 [node name="centre" type="RayCast3D" parent="." unique_id=1889510472]
@@ -122,24 +147,26 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.25)
 target_position = Vector3(0, -0.25, 0)
 hit_from_inside = true
 
-[node name="dust" type="CPUParticles3D" parent="." unique_id=1348709279]
-top_level = true
-visible = false
-material_override = SubResource("StandardMaterial3D_yyfjg")
-cast_shadow = 0
-emitting = false
-amount = 10
-lifetime = 0.45
-one_shot = true
-explosiveness = 1.0
-mesh = SubResource("SphereMesh_hujxm")
-emission_shape = 1
-emission_sphere_radius = 0.2
-direction = Vector3(0, 1, 0)
-spread = 85.0
-gravity = Vector3(0, -4, 0)
-initial_velocity_min = 1.5
-initial_velocity_max = 3.0
-scale_amount_curve = SubResource("Curve_b1x3f")
+[node name="charge" type="AudioStreamPlayer" parent="." unique_id=773009372]
+stream = ExtResource("4_0owmy")
+volume_db = -15.0
+bus = &"sfx"
 
+[node name="jump" type="AudioStreamPlayer" parent="." unique_id=1580792373]
+stream = ExtResource("5_p47bc")
+volume_db = -20.0
+bus = &"sfx"
+
+[node name="land" type="AudioStreamPlayer" parent="." unique_id=1333777947]
+stream = ExtResource("6_75vfm")
+volume_db = -20.0
+bus = &"sfx"
+
+[node name="die" type="AudioStreamPlayer" parent="." unique_id=981388011]
+stream = ExtResource("7_0owmy")
+volume_db = -10.0
+bus = &"sfx"
+
+[connection signal="body_entered" from="." to="." method="_on_body_entered"]
+[connection signal="body_exited" from="." to="." method="_on_body_exited"]
 [connection signal="screen_exited" from="visuals/VisibleOnScreenNotifier3D" to="." method="_on_visible_on_screen_notifier_3d_screen_exited"]

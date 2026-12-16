@@ -1,0 +1,19 @@
+[remap]
+
+importer="oggvorbisstr"
+type="AudioStreamOggVorbis"
+uid="uid://lq0aekr8e5ie"
+path="res://.godot/imported/Week 37 - Schmoovin.ogg-39dcf8bc7876f1089839cc6969ecdeff.oggvorbisstr"
+
+[deps]
+
+source_file="res://assets/Week 37 - Schmoovin.ogg"
+dest_files=["res://.godot/imported/Week 37 - Schmoovin.ogg-39dcf8bc7876f1089839cc6969ecdeff.oggvorbisstr"]
+
+[params]
+
+loop=true
+loop_offset=0.0
+bpm=0.0
+beat_count=0
+bar_beats=4

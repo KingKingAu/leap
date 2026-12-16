@@ -7,6 +7,8 @@
 [ext_resource type="FontFile" uid="uid://cbi1ndiwpsxay" path="res://assets/3x5_TTF/3x5_Notched_Adjusted-Regular.ttf" id="5_6q06x"]
 [ext_resource type="Texture2D" uid="uid://45shrwbkl768" path="res://assets/art/crown.png" id="6_hujxm"]
 [ext_resource type="FontFile" uid="uid://wbonppceeh6f" path="res://assets/3x5_TTF/3x5_Notched_Mono-Regular.ttf" id="6_ow5a4"]
+[ext_resource type="PackedScene" uid="uid://nlb3b67mgpso" path="res://scenes/ui/audio_slider.tscn" id="7_b1x3f"]
+[ext_resource type="AudioStream" uid="uid://lq0aekr8e5ie" path="res://assets/Week 37 - Schmoovin.ogg" id="8_yyfjg"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_vom5j"]
 sky_horizon_color = Color(0.66224277, 0.6717428, 0.6867428, 1)
@@ -22,7 +24,7 @@ sky = SubResource("Sky_hyk8p")
 
 [sub_resource type="WorldBoundaryShape3D" id="WorldBoundaryShape3D_gmlin"]
 
-[node name="main" type="Node3D" unique_id=1288634096 node_paths=PackedStringArray("cam", "player", "generator", "score_lab", "menu", "text", "score_of_round", "highscore_lab", "crown", "button", "world_env")]
+[node name="main" type="Node3D" unique_id=1288634096 node_paths=PackedStringArray("cam", "player", "generator", "score_lab", "menu", "text", "score_of_round", "highscore_lab", "crown", "button", "world_env", "music")]
 script = ExtResource("1_hyk8p")
 cam = NodePath("Camera3D")
 player = NodePath("player")
@@ -30,11 +32,12 @@ generator = NodePath("generator")
 score_lab = NodePath("ui/MarginContainer/score")
 menu = NodePath("ui/menu")
 text = NodePath("ui/menu/MarginContainer/VBoxContainer/text")
-score_of_round = NodePath("ui/menu/MarginContainer/VBoxContainer/VBoxContainer/score")
-highscore_lab = NodePath("ui/menu/MarginContainer/VBoxContainer/VBoxContainer/HBoxContainer/highscore")
-crown = NodePath("ui/menu/MarginContainer/VBoxContainer/VBoxContainer/HBoxContainer/crown")
+score_of_round = NodePath("ui/menu/MarginContainer/VBoxContainer/HBoxContainer/VBoxContainer/score")
+highscore_lab = NodePath("ui/menu/MarginContainer/VBoxContainer/HBoxContainer/VBoxContainer/HBoxContainer/highscore")
+crown = NodePath("ui/menu/MarginContainer/VBoxContainer/HBoxContainer/VBoxContainer/HBoxContainer/crown")
 button = NodePath("ui/menu/MarginContainer/VBoxContainer/Button")
 world_env = NodePath("env/WorldEnvironment")
+music = NodePath("music")
 
 [node name="env" type="Node3D" parent="." unique_id=292581305]
 
@@ -138,11 +141,16 @@ text = "LEAP"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="VBoxContainer" type="VBoxContainer" parent="ui/menu/MarginContainer/VBoxContainer" unique_id=818539396]
+[node name="HBoxContainer" type="HBoxContainer" parent="ui/menu/MarginContainer/VBoxContainer" unique_id=1153043782]
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_constants/separation = 48
+
+[node name="VBoxContainer" type="VBoxContainer" parent="ui/menu/MarginContainer/VBoxContainer/HBoxContainer" unique_id=818539396]
 layout_mode = 2
 theme_override_constants/separation = 16
 
-[node name="score" type="Label" parent="ui/menu/MarginContainer/VBoxContainer/VBoxContainer" unique_id=793426636]
+[node name="score" type="Label" parent="ui/menu/MarginContainer/VBoxContainer/HBoxContainer/VBoxContainer" unique_id=793426636]
 visible = false
 layout_mode = 2
 theme_override_colors/font_color = Color(0.8745098, 0.8745098, 0.8745098, 1)
@@ -152,11 +160,11 @@ text = "Score: 0"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="HBoxContainer" type="HBoxContainer" parent="ui/menu/MarginContainer/VBoxContainer/VBoxContainer" unique_id=927068355]
+[node name="HBoxContainer" type="HBoxContainer" parent="ui/menu/MarginContainer/VBoxContainer/HBoxContainer/VBoxContainer" unique_id=927068355]
 layout_mode = 2
 size_flags_horizontal = 4
 
-[node name="highscore" type="Label" parent="ui/menu/MarginContainer/VBoxContainer/VBoxContainer/HBoxContainer" unique_id=1447473453]
+[node name="highscore" type="Label" parent="ui/menu/MarginContainer/VBoxContainer/HBoxContainer/VBoxContainer/HBoxContainer" unique_id=1447473453]
 layout_mode = 2
 size_flags_horizontal = 4
 theme_override_colors/font_color = Color(0.8745098, 0.8745098, 0.8745098, 1)
@@ -166,7 +174,7 @@ text = "Best: 0"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="crown" type="TextureRect" parent="ui/menu/MarginContainer/VBoxContainer/VBoxContainer/HBoxContainer" unique_id=1581507014]
+[node name="crown" type="TextureRect" parent="ui/menu/MarginContainer/VBoxContainer/HBoxContainer/VBoxContainer/HBoxContainer" unique_id=1581507014]
 visible = false
 modulate = Color(0.84705883, 0.8156863, 0.9019608, 1)
 texture_filter = 1
@@ -174,6 +182,33 @@ layout_mode = 2
 size_flags_horizontal = 0
 texture = ExtResource("6_hujxm")
 expand_mode = 3
+
+[node name="HBoxContainer2" type="HBoxContainer" parent="ui/menu/MarginContainer/VBoxContainer/HBoxContainer" unique_id=1273775901]
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_constants/separation = 8
+
+[node name="music" parent="ui/menu/MarginContainer/VBoxContainer/HBoxContainer/HBoxContainer2" unique_id=2061564256 instance=ExtResource("7_b1x3f")]
+layout_mode = 2
+bus_name = "music"
+
+[node name="Label" type="Label" parent="ui/menu/MarginContainer/VBoxContainer/HBoxContainer/HBoxContainer2" unique_id=1636785401]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.8745098, 0.8745098, 0.8745098, 1)
+theme_override_fonts/font = ExtResource("5_6q06x")
+theme_override_font_sizes/font_size = 24
+text = "Music"
+
+[node name="sfx" parent="ui/menu/MarginContainer/VBoxContainer/HBoxContainer/HBoxContainer2" unique_id=272273915 instance=ExtResource("7_b1x3f")]
+layout_mode = 2
+bus_name = "sfx"
+
+[node name="Label2" type="Label" parent="ui/menu/MarginContainer/VBoxContainer/HBoxContainer/HBoxContainer2" unique_id=1277886758]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.8745098, 0.8745098, 0.8745098, 1)
+theme_override_fonts/font = ExtResource("5_6q06x")
+theme_override_font_sizes/font_size = 24
+text = "SFX"
 
 [node name="Button" type="Button" parent="ui/menu/MarginContainer/VBoxContainer" unique_id=1246558300]
 custom_minimum_size = Vector2(400, 220)
@@ -188,6 +223,11 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
 [node name="CollisionShape3D" type="CollisionShape3D" parent="death" unique_id=1247980242]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2, 0)
 shape = SubResource("WorldBoundaryShape3D_gmlin")
+
+[node name="music" type="AudioStreamPlayer" parent="." unique_id=1814945777]
+stream = ExtResource("8_yyfjg")
+volume_db = -20.0
+bus = &"music"
 
 [connection signal="platform_change" from="player" to="." method="_on_player_platform_change"]
 [connection signal="body_entered" from="death" to="." method="_on_death_body_entered"]
