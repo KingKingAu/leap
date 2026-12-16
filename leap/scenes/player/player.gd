@@ -1,6 +1,7 @@
 extends RigidBody3D
 
 signal platform_change
+signal out_of_bounds
 
 @export var main: Node3D
 @export var generator: Node3D
@@ -14,6 +15,10 @@ signal platform_change
 @export var shadow: MeshInstance3D
 var shadow_poses := [Vector3(-.165, 0, -.05), Vector3(-.2, 0, -.1), Vector3(-.15, 0, .25)]
 # corresponds to facing -1 0 or 1 (so the first item is actually the 0)
+
+@export var dust: CPUParticles3D
+
+@export var y_level_when_on_ground: float
 
 var power := 0.0
 
@@ -36,6 +41,7 @@ func _physics_process(delta: float) -> void:
 		power = clamp(power + delta / 1.5, 0.0, 1.0)
 		visuals.scale.y = clamp(1.0 - power/2.0, 0.5, 1.0)
 		current_platform.scale_y = visuals.scale.y
+		y_level_when_on_ground = position.y
 	
 	if Input.is_action_just_released("jump") and centre_ray.is_colliding():
 		
@@ -78,6 +84,9 @@ func _physics_process(delta: float) -> void:
 				
 				current_platform = platform
 				platform_change.emit()
+				
+				dust.global_position = global_position
+				dust.restart()
 				
 				var env = current_platform.world_node.environment
 				create_tween().set_trans(Tween.TRANS_QUINT).tween_property(env, "background_color", current_platform.bg_colours[current_platform.rand], 0.5)
@@ -147,7 +156,9 @@ func _physics_process(delta: float) -> void:
 			ground_y = global_position.y
 		shadow.global_position = Vector3(global_position.x, ground_y + 0.01, global_position.z) + shadow_offset
 		shadow.global_rotation = Vector3.ZERO
-
+	
+	if position.y < y_level_when_on_ground:
+		current_sprite.rotation.z = rotation.z
 
 func _integrate_forces(state: PhysicsDirectBodyState3D) -> void:
 	var phys_delta := state.step
@@ -173,3 +184,11 @@ func _input(event: InputEvent) -> void:
 			Input.action_press("jump")
 		else:
 			Input.action_release("jump")
+
+
+func _on_visible_on_screen_notifier_3d_screen_exited() -> void:
+	out_of_bounds.emit()
+	
+	if !dying:
+		die()
+	

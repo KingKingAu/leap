@@ -6,7 +6,7 @@
 
 [sub_resource type="PhysicsMaterial" id="PhysicsMaterial_8afob"]
 friction = 0.99
-bounce = 0.1
+bounce = 0.25
 
 [sub_resource type="CylinderMesh" id="CylinderMesh_6q06x"]
 top_radius = 0.25
@@ -25,7 +25,21 @@ height = 0.78457034
 height = 1.0
 radius = 0.25
 
-[node name="player" type="RigidBody3D" unique_id=1822769696 node_paths=PackedStringArray("raycasts", "centre_ray", "visuals", "z", "x", "shadow")]
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_yyfjg"]
+render_priority = 1
+no_depth_test = true
+shading_mode = 0
+albedo_color = Color(0.8602011, 0.91249245, 0.93202645, 1)
+
+[sub_resource type="SphereMesh" id="SphereMesh_hujxm"]
+radius = 0.1
+height = 0.2
+
+[sub_resource type="Curve" id="Curve_b1x3f"]
+_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
+point_count = 2
+
+[node name="player" type="RigidBody3D" unique_id=1822769696 node_paths=PackedStringArray("raycasts", "centre_ray", "visuals", "z", "x", "shadow", "dust")]
 axis_lock_angular_x = true
 axis_lock_angular_y = true
 axis_lock_angular_z = true
@@ -40,6 +54,7 @@ visuals = NodePath("visuals")
 z = NodePath("visuals/z")
 x = NodePath("visuals/x")
 shadow = NodePath("visuals/shadow")
+dust = NodePath("dust")
 
 [node name="visuals" type="Node3D" parent="." unique_id=1071860012]
 
@@ -107,4 +122,24 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.25)
 target_position = Vector3(0, -0.25, 0)
 hit_from_inside = true
 
-[connection signal="screen_exited" from="visuals/VisibleOnScreenNotifier3D" to="." method="die"]
+[node name="dust" type="CPUParticles3D" parent="." unique_id=1348709279]
+top_level = true
+visible = false
+material_override = SubResource("StandardMaterial3D_yyfjg")
+cast_shadow = 0
+emitting = false
+amount = 10
+lifetime = 0.45
+one_shot = true
+explosiveness = 1.0
+mesh = SubResource("SphereMesh_hujxm")
+emission_shape = 1
+emission_sphere_radius = 0.2
+direction = Vector3(0, 1, 0)
+spread = 85.0
+gravity = Vector3(0, -4, 0)
+initial_velocity_min = 1.5
+initial_velocity_max = 3.0
+scale_amount_curve = SubResource("Curve_b1x3f")
+
+[connection signal="screen_exited" from="visuals/VisibleOnScreenNotifier3D" to="." method="_on_visible_on_screen_notifier_3d_screen_exited"]

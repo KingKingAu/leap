@@ -30,14 +30,15 @@ func _ready() -> void:
 	if !skip_start_menu:
 		score_lab.hide()
 		menu.show()
-		
+		button.grab_focus()
 		await button.pressed
 	
 	text.text = "GAME OVER"
 	button.text = "Retry"
 	highscore_lab.show()
 	score_of_round.show()
-	_on_button_pressed()
+	menu.hide()
+	score_lab.show()
 
 func _on_player_platform_change() -> void:
 	generator.generate()
@@ -48,11 +49,16 @@ func _on_player_platform_change() -> void:
 	score += 1
 	score_lab.text = str(score)
 	
+	if score > 0:
+		player.dust.show()
+	
 
 func _on_death_body_entered(body: Node3D) -> void:
 	if body == player:
 		if !player.dying:
 			player.die()
+		
+		await player.out_of_bounds
 		
 		score_of_round.text = "Score: " + str(score)
 		crown.hide()
@@ -65,18 +71,21 @@ func _on_death_body_entered(body: Node3D) -> void:
 		
 		highscore_lab.text = "Best: " + str(highscore)
 		
-		score_lab.hide()
+		var tween = create_tween().set_trans(Tween.TRANS_QUINT).set_parallel()
+		score_lab.modulate.a = 1.0
+		menu.modulate.a = 0.0
 		menu.show()
+		tween.tween_property(score_lab, "modulate:a", 0.0, 0.5)
+		tween.tween_property(menu, "modulate:a", 1.0, 0.5)
+		await tween.finished
+		score_lab.hide()
 		
+		button.grab_focus()
 		await button.pressed
 		
 		skip_start_menu = true
 		
 		get_tree().reload_current_scene()
-
-func _on_button_pressed() -> void:
-	menu.hide()
-	score_lab.show()
 
 func load_highscore_lab():
 	var config := ConfigFile.new()

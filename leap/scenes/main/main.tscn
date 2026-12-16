@@ -168,6 +168,7 @@ vertical_alignment = 1
 
 [node name="crown" type="TextureRect" parent="ui/menu/MarginContainer/VBoxContainer/VBoxContainer/HBoxContainer" unique_id=1581507014]
 visible = false
+modulate = Color(0.84705883, 0.8156863, 0.9019608, 1)
 texture_filter = 1
 layout_mode = 2
 size_flags_horizontal = 0
@@ -182,12 +183,11 @@ theme_override_font_sizes/font_size = 128
 text = "PLAY"
 
 [node name="death" type="Area3D" parent="." unique_id=731565954]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.25, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="death" unique_id=1247980242]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2, 0)
 shape = SubResource("WorldBoundaryShape3D_gmlin")
 
 [connection signal="platform_change" from="player" to="." method="_on_player_platform_change"]
-[connection signal="pressed" from="ui/menu/MarginContainer/VBoxContainer/Button" to="." method="_on_button_pressed"]
 [connection signal="body_entered" from="death" to="." method="_on_death_body_entered"]
