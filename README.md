@@ -21,3 +21,7 @@ Hold (`SPACE`, left click, or tap) to charge your jump and release to jump. The 
 ---
 
 *Made for Hack Club Voyage!*
+
+---
+
+<img width="1266" height="1262" alt="image" src="https://github.com/user-attachments/assets/5bb0ac48-7c90-4616-8098-75f57e4ca9d6" />
