@@ -10,7 +10,6 @@
 
 [sub_resource type="PhysicsMaterial" id="PhysicsMaterial_8afob"]
 rough = true
-absorbent = true
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_yyfjg"]
 render_priority = 2
@@ -39,7 +38,7 @@ bottom_radius = 0.2
 height = 0.78457034
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_gmlin"]
-radius = 0.25
+radius = 0.375
 height = 1.0
 
 [node name="player" type="RigidBody3D" unique_id=1822769696 node_paths=PackedStringArray("raycasts", "centre_ray", "visuals", "z", "x", "shadow", "dust", "charge", "jump", "land", "death_sound")]
@@ -102,7 +101,6 @@ aabb = AABB(-0.5, -1, -0.5, 1, 2, 1)
 [node name="z" type="Sprite3D" parent="visuals" unique_id=1170210714]
 transform = Transform3D(0.5, 0, 0, 0, 0.5, 0, 0, 0, 0.5, 0, 0.49, 0)
 layers = 2
-no_depth_test = true
 render_priority = 1
 texture = ExtResource("2_dovo2")
 
@@ -110,7 +108,6 @@ texture = ExtResource("2_dovo2")
 transform = Transform3D(0.5, 0, 0, 0, 0.5, 0, 0, 0, 0.5, 0, 0.49, 0)
 visible = false
 layers = 2
-no_depth_test = true
 render_priority = 1
 texture = ExtResource("3_gmlin")
 

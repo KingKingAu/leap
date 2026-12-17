@@ -15,6 +15,8 @@ signal out_of_bounds
 @export var shadow: MeshInstance3D
 var shadow_poses := [Vector3(-.165, 0, -.05), Vector3(-.2, 0, -.1), Vector3(-.15, 0, .25)]
 # corresponds to facing -1 0 or 1 (so the first item is actually the 0)
+var flip_tween: Tween
+var current_sprite: Sprite3D
 
 @export var dust: CPUParticles3D
 
@@ -83,9 +85,31 @@ func _physics_process(delta: float) -> void:
 		linear_velocity = Vector3.ZERO
 		apply_central_impulse(launch * mass)
 		
-		power = 0.0
+		# flip sprite
+		if power >= 0.15:
+			var gravity_y = -get_gravity().y * gravity_scale
+			var airtime = (2.0 * launch.y) / gravity_y
+			var flip_duration = max(airtime - .05, .2)
+			var target_angle
+			
+			if direction.z > 0 or direction.x < 0:
+				target_angle = 360.0
+			else:
+				target_angle = -360.0
+			
+			if flip_tween:
+				flip_tween.kill()
+			current_sprite.rotation_degrees.z = 0.0
+			flip_tween = create_tween().set_trans(Tween.TRANS_SINE)
+			flip_tween.tween_property(current_sprite, "rotation_degrees:z", target_angle, flip_duration)
 		
-	if centre_ray.is_colliding():
+		power = 0.0
+	
+	if centre_ray.is_colliding() and !falling:
+		
+		z.no_depth_test = true
+		x.no_depth_test = true
+		
 		axis_lock_angular_x = true
 		axis_lock_angular_y = true
 		axis_lock_angular_z = true
@@ -95,13 +119,12 @@ func _physics_process(delta: float) -> void:
 		if platform.is_in_group("platform"):
 			if current_platform != platform:
 				
+				linear_velocity /= 1.2
 				rotation_degrees = Vector3.ZERO
 				angular_velocity = Vector3.ZERO
 				
 				current_platform = platform
 				platform_change.emit()
-				
-				
 				
 				var env = current_platform.world_node.environment
 				create_tween().set_trans(Tween.TRANS_QUINT).tween_property(env, "background_color", current_platform.bg_colours[current_platform.rand], 0.5)
@@ -128,6 +151,10 @@ func _physics_process(delta: float) -> void:
 				var t = create_tween().set_trans(Tween.TRANS_QUINT).set_parallel()
 				t.tween_property(visuals, "rotation_degrees", vis_rotdeg, 0.5)
 	else:
+		
+		z.no_depth_test = false
+		x.no_depth_test = false
+		
 		var number_of_collisions := 0
 		
 		for r in raycasts:
@@ -150,7 +177,6 @@ func _physics_process(delta: float) -> void:
 			die() #kills player if they trip and fall but still land on the platform
 	
 	# handling sprite3d rotations and facings
-	var current_sprite: Sprite3D
 	var shadow_offset: Vector3
 	if x.visible:
 		current_sprite = x
@@ -190,8 +216,6 @@ func die():
 	dying = true
 	collision_mask = 0
 	centre_ray.collision_mask = 0
-	z.no_depth_test = false
-	x.no_depth_test = false
 
 func _input(event: InputEvent) -> void:
 	if event is InputEventScreenTouch:
