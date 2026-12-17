@@ -28,7 +28,7 @@ and it is impossible for it to generate a -1 after doing 1 so it doesn't overlap
 - **SFX:** Made by me on [jsfxr](https://sfxr.me)
 - **Music:** [Music Loop Bundle by Tallbeard Studios](https://tallbeard.itch.io/music-loop-bundle)
 - **Player Character:** Nova from [Hack Club Voyage](https://voyage.hackclub.com)
-- not AI
+- AI was used (Gemini) as a search engine tool and to help with the maths because physics is hard :((( unfortunately
 
 ---
 
