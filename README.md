@@ -2,7 +2,7 @@
 
 A game where you simply jump from platform to platform, made in Godot 4 and inspired by WeChat's Tiao Yi Tiao (跳一跳).
 
-**[PLAY HERE!](https://kingkingau.github.io/leap/)**
+**[PLAY HERE!](https://kingkingau.github.io/leap/)** - MOBILE FRIENDLY
 
 ---
 
@@ -19,6 +19,7 @@ Hold (`SPACE`, left click, or tap) to charge your jump and release to jump. The 
 - Random generation for the platforms, the way it works is that it picks a random number from -1 to 1, with -1 going in the -x direction, 0 going +z and 1 going +x
 and it is impossible for it to generate a -1 after doing 1 so it doesn't overlap (no -z because of overlaps as well)
 - COLOURS that also affect background!!!
+- Mobile friendly as well
 
 ---
 
